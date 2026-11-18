@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yuki Lab</title>
+<title>Yuki's Mind Lab</title>
 <style>
 :root{--bg:#0f1220;--card:#181c2e;--card2:#1f2438;--ink:#eef1fb;--mute:#97a0bd;--line:#2b3250;--acc:#5ce1e6;--acc2:#ffce4a;--vio:#9b7bff;--ok:#6fe3a0;--bad:#ff7b8a}
 *{box-sizing:border-box}
@@ -48,8 +48,8 @@ a{color:var(--acc)}
 </head>
 <body>
 <main>
-<header><div class="logo">Y</div><div><h1>Yuki <span>Lab</span></h1></div></header>
-<p class="sub">Paste a science script. The lab splits it into scenes, picks places, characters and camera moves from what it says, narrates it, and builds the MP4.</p>
+<header><div class="logo">Y</div><div><h1>Yuki's <span>Mind Lab</span></h1></div></header>
+<p class="sub">Paste a psychology, philosophy or science script. The studio splits it into scenes, picks places, characters and camera moves from what it says, narrates it, and builds the MP4.</p>
 
 <div class="card" id="setup" hidden>
   <h2>One-time setup</h2>
@@ -63,8 +63,9 @@ a{color:var(--acc)}
   <div>
     <div class="card">
       <h2>1 · Script</h2>
-      <textarea id="script" placeholder="# What If the Moon Vanished Tomorrow?&#10;&#10;## The silent sky&#10;What if the Moon simply disappeared tomorrow? ..."></textarea>
+      <textarea id="script" placeholder="# Why Do We Overthink Everything?&#10;&#10;## The loop&#10;It is 2 a.m. and your brain replays a sentence you said three years ago. ..."></textarea>
       <div class="chips">
+        <button class="ghost" data-ex="mind">Example: psychology</button>
         <button class="ghost" data-ex="moon">Example: what-if</button>
         <button class="ghost" data-ex="facts">Example: facts</button>
         <button class="ghost" data-ex="deep">Example: deep sea</button>
@@ -123,6 +124,7 @@ a{color:var(--acc)}
 const OWNER="sabaghanbarlo-hash",REPO="yuki-video",API="https://api.github.com";
 const $=id=>document.getElementById(id);
 const EX={
+mind:"# Why Do We Overthink Everything?\n\n## The loop\nIt is two in the morning. Your body is tired, but your brain is replaying something you said three years ago.\nPsychologists call this rumination: going over the same thought again and again, hoping it will finally lead somewhere.\n\n## Why it feels useful\nOverthinking tricks you. It feels like problem solving, but nothing changes.\nStudies on rumination suggest that thinking in circles makes low moods last longer, not shorter.\n\n## How to get out\nFirst, name it. Say: I am ruminating, not solving.\nSecond, ask one small question: what is one thing I can do about this today?\nIf there is no action, give the thought a time limit and move your body. A short walk beats another hour of loops.",
 moon:"# What If the Moon Vanished Tomorrow?\n\n## The silent sky\nWhat if the Moon simply disappeared tomorrow? Not exploded, not moved. Just gone.\nFor the first night, you would barely notice. The sky would be darker, and the stars would shine brighter than you have ever seen them.\n\n## The oceans lose their rhythm\nThen the oceans would start to change. The Moon pulls on our seas, and that pull creates the tides. Without it, the tides would shrink to about one third of their size.\n\n## Earth starts to wobble\nHere is the scary part. The Moon keeps the Earth tilted at a steady angle of 23 degrees. Without it, our planet could wobble like a spinning top.\n\n## So can we live without it?\nLife would survive, but the world would be very different. The Moon is the quiet engine that keeps our world steady.",
 facts:"# 5 Mind-Blowing Facts About Space\n\n## Fact one\nA day on Venus is longer than its year. Venus spins so slowly that one rotation takes 243 Earth days, but it circles the Sun in only 225.\n\n## Fact two\nThere are more stars in the universe than grains of sand on every beach on Earth. Astronomers estimate about 200 billion trillion stars.\n\n## Fact three\nIf you could drive a car straight up, you would reach space in about one hour. The edge of space is only 100 kilometers away.\n\n## Fact four\nNeutron stars are so dense that a teaspoon of one would weigh about 6 billion tons.",
 deep:"# The Deepest Place on Earth\n\n## The descent\n[style: voxel]\nImagine sinking in a tiny submarine. At first, the water is bright blue and full of fish.\nAt 200 meters, the sunlight fades. At 1000 meters, it is completely dark and the cold is crushing.\n\n## The bottom\n[style: toon]\nAt the very bottom of the Mariana Trench, 11 kilometers down, the pressure is more than 1000 times what you feel at the surface. A single crab-sized creature there lives under the weight of a thousand elephants.\n\n## Life in the dark\nNobody expected to find life here. But the scientists were wrong, and the deep sea is full of strange, glowing animals."};
