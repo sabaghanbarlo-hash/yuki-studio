@@ -44,12 +44,16 @@ a{color:var(--acc)}
 .look{border:2px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;background:#11142a;font-size:13px}
 .look.on{border-color:var(--acc);background:#10263a}.look b{display:block;font-size:13px}.look span{color:var(--mute);font-size:11px;line-height:1.2;display:block}
 @media(max-width:560px){.looks{grid-template-columns:1fr 1fr}}
+.looks.two{grid-template-columns:1fr 1fr}
+.look.off{opacity:.4;pointer-events:none}
+.sc.short{grid-template-columns:96px 1fr}.sc.short img,.sc.short .ph{width:96px;height:171px}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:#2a1f3f;border:1px solid var(--vio);color:var(--vio);margin-left:8px;vertical-align:middle;letter-spacing:0;text-transform:none}
 </style>
 </head>
 <body>
 <main>
 <header><div class="logo">Y</div><div><h1>Yuki's <span>Mind Lab</span></h1></div></header>
-<p class="sub">Paste a psychology, philosophy or science script. The studio splits it into scenes, picks places, characters and camera moves from what it says, narrates it, and builds the MP4.</p>
+<p class="sub">Paste a psychology, philosophy or science script. The studio splits it into scenes, picks places, characters and camera moves from what it says, narrates it, and builds the MP4: a normal <b>long</b> video or a vertical <b>Short</b>.</p>
 
 <div class="card" id="setup" hidden>
   <h2>One-time setup</h2>
@@ -69,6 +73,7 @@ a{color:var(--acc)}
         <button class="ghost" data-ex="moon">Example: what-if</button>
         <button class="ghost" data-ex="facts">Example: facts</button>
         <button class="ghost" data-ex="deep">Example: deep sea</button>
+        <button class="ghost" data-ex="short">Example: Short</button>
       </div>
       <p class="hint">First line <code># Title</code>. Start a scene with <code>## Heading</code> or a line <code>---</code>; with no dividers the lab cuts scenes where the topic changes. Optional cues: <code>[style: voxel]</code> <code>[env: ocean]</code> <code>[sfx: boom]</code> <code>[pause: 1.2]</code>.</p>
     </div>
@@ -80,7 +85,15 @@ a{color:var(--acc)}
 
   <div>
     <div class="card">
-      <h2>Look</h2>
+      <h2>Format</h2>
+      <div class="looks two" id="formats">
+        <div class="look on" data-f="long"><b>Long video</b><span>16:9 · a normal YouTube video</span></div>
+        <div class="look" data-f="short"><b>Short</b><span>9:16 · vertical YouTube Short</span></div>
+      </div>
+      <p class="hint" id="fmtHint" style="margin:10px 0 0">Long video: any length, landscape.</p>
+    </div>
+    <div class="card">
+      <h2>Look <span class="badge" id="lookBadge" hidden>Shorts use Collage</span></h2>
       <div class="looks" id="looks">
         <div class="look on" data-v="auto"><b>Auto</b><span>changes with the script</span></div>
         <div class="look" data-v="flat"><b>Flat</b><span>diagrams, planets</span></div>
@@ -127,10 +140,24 @@ const EX={
 mind:"# Why Do We Overthink Everything?\n\n## The loop\nIt is two in the morning. Your body is tired, but your brain is replaying something you said three years ago.\nPsychologists call this rumination: going over the same thought again and again, hoping it will finally lead somewhere.\n\n## Why it feels useful\nOverthinking tricks you. It feels like problem solving, but nothing changes.\nStudies on rumination suggest that thinking in circles makes low moods last longer, not shorter.\n\n## How to get out\nFirst, name it. Say: I am ruminating, not solving.\nSecond, ask one small question: what is one thing I can do about this today?\nIf there is no action, give the thought a time limit and move your body. A short walk beats another hour of loops.",
 moon:"# What If the Moon Vanished Tomorrow?\n\n## The silent sky\nWhat if the Moon simply disappeared tomorrow? Not exploded, not moved. Just gone.\nFor the first night, you would barely notice. The sky would be darker, and the stars would shine brighter than you have ever seen them.\n\n## The oceans lose their rhythm\nThen the oceans would start to change. The Moon pulls on our seas, and that pull creates the tides. Without it, the tides would shrink to about one third of their size.\n\n## Earth starts to wobble\nHere is the scary part. The Moon keeps the Earth tilted at a steady angle of 23 degrees. Without it, our planet could wobble like a spinning top.\n\n## So can we live without it?\nLife would survive, but the world would be very different. The Moon is the quiet engine that keeps our world steady.",
 facts:"# 5 Mind-Blowing Facts About Space\n\n## Fact one\nA day on Venus is longer than its year. Venus spins so slowly that one rotation takes 243 Earth days, but it circles the Sun in only 225.\n\n## Fact two\nThere are more stars in the universe than grains of sand on every beach on Earth. Astronomers estimate about 200 billion trillion stars.\n\n## Fact three\nIf you could drive a car straight up, you would reach space in about one hour. The edge of space is only 100 kilometers away.\n\n## Fact four\nNeutron stars are so dense that a teaspoon of one would weigh about 6 billion tons.",
-deep:"# The Deepest Place on Earth\n\n## The descent\n[style: voxel]\nImagine sinking in a tiny submarine. At first, the water is bright blue and full of fish.\nAt 200 meters, the sunlight fades. At 1000 meters, it is completely dark and the cold is crushing.\n\n## The bottom\n[style: toon]\nAt the very bottom of the Mariana Trench, 11 kilometers down, the pressure is more than 1000 times what you feel at the surface. A single crab-sized creature there lives under the weight of a thousand elephants.\n\n## Life in the dark\nNobody expected to find life here. But the scientists were wrong, and the deep sea is full of strange, glowing animals."};
-document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{$("script").value=EX[b.dataset.ex];split()});
-let look="auto";
-document.querySelectorAll(".look").forEach(el=>el.onclick=()=>{look=el.dataset.v;document.querySelectorAll(".look").forEach(x=>x.classList.toggle("on",x===el))});
+deep:"# The Deepest Place on Earth\n\n## The descent\n[style: voxel]\nImagine sinking in a tiny submarine. At first, the water is bright blue and full of fish.\nAt 200 meters, the sunlight fades. At 1000 meters, it is completely dark and the cold is crushing.\n\n## The bottom\n[style: toon]\nAt the very bottom of the Mariana Trench, 11 kilometers down, the pressure is more than 1000 times what you feel at the surface. A single crab-sized creature there lives under the weight of a thousand elephants.\n\n## Life in the dark\nNobody expected to find life here. But the scientists were wrong, and the deep sea is full of strange, glowing animals.",
+short:"# Why You Cannot Sleep\n\nEver lie in bed exhausted, and your brain just will not switch off?\nHere is why. Your brain is a prediction machine, and at night it runs fake scenarios.\nIt replays an awkward chat from three years ago, then rehearses a meeting that has not happened yet.\nScientists call this rumination, and about 70 percent of people with insomnia say their mind races before bed.\nThe fix? Give your brain a different job. Write down tomorrow's worries, stretch, and let your body slow down.\nYour brain is not broken. It is just working too hard for you."};
+document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{$("script").value=EX[b.dataset.ex];if(b.dataset.ex==="short")setFmt("short");split()});
+let look="auto",fmt="long",lookBefore="auto";
+function markLook(){document.querySelectorAll("#looks .look").forEach(x=>x.classList.toggle("on",x.dataset.v===look))}
+document.querySelectorAll("#looks .look").forEach(el=>el.onclick=()=>{look=el.dataset.v;markLook()});
+function setFmt(f){
+  if(f===fmt)return;
+  if(f==="short"){lookBefore=look;look="collage"}else{look=lookBefore||"auto"}
+  fmt=f;
+  document.querySelectorAll("#formats .look").forEach(x=>x.classList.toggle("on",x.dataset.f===fmt));
+  document.querySelectorAll("#looks .look").forEach(x=>x.classList.toggle("off",fmt==="short"&&x.dataset.v!=="collage"));
+  markLook();
+  $("lookBadge").hidden=fmt!=="short";
+  $("fmtHint").textContent=fmt==="short"?"Short: vertical 720x1280 in the same Collage look (picture on top, Yuki at the bottom). Aim for 30-60 seconds, about 80-150 words; 3 minutes is the most YouTube accepts.":"Long video: any length, landscape.";
+  split();
+}
+document.querySelectorAll("#formats .look").forEach(el=>el.onclick=()=>setFmt(el.dataset.f));
 $("voice").onchange=()=>{$("upBox").hidden=$("voice").value!=="upload"};
 $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*900)+1};
 const tok=()=>{try{return localStorage.getItem("yuki_tok")||""}catch(e){return window._t||""}};
@@ -164,10 +191,11 @@ function splitLocal(text){
 }
 function split(){
   const {title,sc}=splitLocal($("script").value);
-  $("scCount").textContent=sc.length?`· ${sc.length} scenes`:"";
+  const secs=Math.round(sc.reduce((a,s)=>a+s.t.trim().split(/\s+/).length/2.6,0));
+  $("scCount").textContent=sc.length?`· ${sc.length} scenes · ~${secs} s`+(fmt==="short"&&secs>180?" (too long for a Short, max 3 min)":fmt==="short"&&secs>60?" (over 1 min)":""):"";
   if(!sc.length){$("scenes").innerHTML='<p class="hint">Your scenes appear here as you type. Press “Preview scenes” to see what the lab will draw for each one.</p>';return}
   $("scenes").innerHTML="";
-  sc.forEach((s,i)=>{const w=s.t.trim().split(/\s+/);const d=document.createElement("div");d.className="sc";
+  sc.forEach((s,i)=>{const w=s.t.trim().split(/\s+/);const d=document.createElement("div");d.className="sc"+(fmt==="short"?" short":"");
     d.innerHTML=`<div class="ph">Scene ${i+1}<br>~${Math.round(w.length/2.6)} s</div><div><b></b><small></small></div>`;
     d.querySelector("b").textContent=s.h||("Scene "+(i+1));d.querySelector("small").textContent=w.slice(0,22).join(" ")+(w.length>22?"…":"");
     $("scenes").appendChild(d)});
@@ -201,10 +229,11 @@ async function runWorkflow(wf,inputs){
 }
 async function prepare(){
   const text=$("script").value.trim();
-  if(text.split(/\s+/).length<20){alert("The script looks too short.");return null}
+  if(text.split(/\s+/).length<(fmt==="short"?12:20)){alert("The script looks too short.");return null}
+  if(fmt==="short"&&text.split(/\s+/).length/2.6>180){alert("This script would run over 3 minutes. YouTube only accepts vertical videos up to 3 minutes as Shorts, so please shorten it (or choose Long video).");return null}
   const m=text.match(/^#\s+(.+)$/m);
   const stamp=new Date().toISOString().slice(5,16).replace(/[-:T]/g,"");
-  const name=slug(m?m[1]:"video")+"-"+stamp;
+  const name=slug(m?m[1]:"video")+(fmt==="short"?"-short":"")+"-"+stamp;
   const path="scripts/"+name+".txt";
   log("Saving your script...");
   await putFile(path,b64(text+"\n"),"Add script "+name);
@@ -223,7 +252,7 @@ $("prev").onclick=async()=>{
   try{
     const p=await prepare();if(!p){busy(false);return}
     log("Planning the scenes...");
-    const res=await runWorkflow("preview.yml",{script:p.path,style:look,seed:$("seed").value||"0"});
+    const res=await runWorkflow("preview.yml",{script:p.path,format:fmt,style:look,seed:$("seed").value||"0"});
     if(!res.ok)throw new Error("Preview stopped with: "+res.conclusion);
     const pr=await gh(`/repos/${OWNER}/${REPO}/contents/previews/${p.name}/plan.json?ref=main`);
     if(!pr.ok)throw new Error("The preview is not saved yet. Try again in a minute.");
@@ -231,7 +260,7 @@ $("prev").onclick=async()=>{
     log(`Done: ${plan.scenes.filter(s=>s.kind==="body").length} scenes, about ${Math.round(plan.total/60*10)/10} min.`,"ok");
     $("scenes").innerHTML="";
     for(const s of plan.scenes){
-      const d=document.createElement("div");d.className="sc";
+      const d=document.createElement("div");d.className="sc"+(fmt==="short"?" short":"");
       const kindLabel=s.kind==="title"?"Title card":s.kind==="outro"?"Outro":(s.heading||"Scene "+s.idx);
       d.innerHTML=`<div class="ph">…</div><div><b></b><small></small><div class="tg"></div></div>`;
       d.querySelector("b").textContent=kindLabel;
@@ -261,7 +290,7 @@ $("go").onclick=async()=>{
     }
     const upload=$("upload").checked;
     log("Starting the video...");
-    const res=await runWorkflow("generate.yml",{script:p.path,style:look,seed:$("seed").value||"0",media:$("media").value,energy:$("energy").value,voice:$("voice").value==="upload"?"kokoro":$("voice").value,audio,upload:String(upload),privacy:$("privacy").value});
+    const res=await runWorkflow("generate.yml",{script:p.path,format:fmt,style:look,seed:$("seed").value||"0",media:$("media").value,energy:$("energy").value,voice:$("voice").value==="upload"?"kokoro":$("voice").value,audio,upload:String(upload),privacy:$("privacy").value});
     if(res.ok){
       log("Finished.","ok");
       let html=`<p><a href="${res.url}" target="_blank">Open the run to download the MP4 (Artifacts → video)</a></p>`;
