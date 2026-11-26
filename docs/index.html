@@ -108,7 +108,8 @@ a{color:var(--acc)}
       </div>
       <label for="voice">Narration</label>
       <select id="voice">
-        <option value="voicestudio" selected>Voice Studio – speaks in my own voice (free, slow)</option>
+        <option value="parallel" selected>Voice Studio – my own voice, FAST (many machines at once, uploads as private)</option>
+        <option value="voicestudio">Voice Studio – speaks in my own voice (free, slow)</option>
         <option value="gemini">Natural, emotional voice (Gemini, free, acts every sentence; falls back to the built-in voice)</option>
         <option value="kokoro">Built-in voice matched to mine (free, fast)</option>
         <option value="clone">My cloned voice (slow, experimental)</option>
@@ -207,6 +208,10 @@ async function putFile(path,b64content,msg){
   let sha;const ex=await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=main`);if(ex.ok)sha=(await ex.json()).sha;
   const r=await gh(`/repos/${OWNER}/${REPO}/contents/${path}`,{method:"PUT",body:JSON.stringify({message:msg,content:b64content,sha})});
   if(!r.ok)throw new Error("Could not save "+path+" ("+r.status+"). Check the token.");
+  if(path.startsWith("scripts/")){ // wait until the file is readable on main, so the workflow always finds it
+    for(let i=0;i<20;i++){const c=await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=main`);if(c.ok)break;await new Promise(z=>setTimeout(z,1500));}
+    await new Promise(z=>setTimeout(z,3000));
+  }
 }
 async function runWorkflow(wf,inputs){
   const t0=Date.now()-5000;
@@ -290,7 +295,8 @@ $("go").onclick=async()=>{
     }
     const upload=$("upload").checked;
     log("Starting the video...");
-    const res=await runWorkflow("generate.yml",{script:p.path,format:fmt,style:look,seed:$("seed").value||"0",media:$("media").value,energy:$("energy").value,voice:$("voice").value==="upload"?"kokoro":$("voice").value,audio,upload:String(upload),privacy:$("privacy").value});
+    const par=$("voice").value==="parallel";
+    const res=par?await runWorkflow("generate-parallel.yml",{script:p.path,format:fmt,style:look,seed:$("seed").value||"0",media:$("media").value,upload:String(upload)}):await runWorkflow("generate.yml",{script:p.path,format:fmt,style:look,seed:$("seed").value||"0",media:$("media").value,energy:$("energy").value,voice:$("voice").value==="upload"?"kokoro":$("voice").value,audio,upload:String(upload),privacy:$("privacy").value});
     if(res.ok){
       log("Finished.","ok");
       let html=`<p><a href="${res.url}" target="_blank">Open the run to download the MP4 (Artifacts → video)</a></p>`;
